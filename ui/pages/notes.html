@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="notelab-version" content="{{version}}">
+<title>{{U-94}}</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main id="page" hidden>
+  <header>
+    <p id="signed-in" data-testid="signed-in-as"></p>
+    <a href="/profile.html">{{U-21}}</a>
+    <button type="button" id="logout" class="secondary">{{U-22}}</button>
+  </header>
+  <h1>{{U-23}}</h1>
+
+  <form id="new-note" aria-label="{{U-24}}" novalidate>
+    <label for="new-title">{{U-25}}</label>
+    <input id="new-title" type="text">
+    <label for="new-description">{{U-26}}</label>
+    <textarea id="new-description" rows="3"></textarea>
+    <label for="new-category">{{U-27}}</label>
+    <select id="new-category">
+      <option value="Home" selected>Home</option>
+      <option value="Work">Work</option>
+      <option value="Personal">Personal</option>
+    </select>
+    <button type="submit">{{U-28}}</button>
+    <div id="new-note-messages"></div>
+  </form>
+
+  <section id="filters" aria-label="{{U-30}}">
+    <label for="filter-category">{{U-27}}</label>
+    <select id="filter-category">
+      <option value="" selected>{{U-31}}</option>
+      <option value="Home">Home</option>
+      <option value="Work">Work</option>
+      <option value="Personal">Personal</option>
+    </select>
+    <label class="inline"><input id="filter-completed" type="checkbox" checked> {{U-32}}</label>
+    <label for="filter-search">{{U-33}}</label>
+    <input id="filter-search" type="search">
+    <button type="button" id="apply-filters">{{U-34}}</button>
+  </section>
+
+  <p id="count" data-testid="note-count" hidden></p>
+  <p id="loading" data-testid="notes-loading" hidden>{{U-47}}</p>
+  <div id="list-error" hidden>
+    <p role="alert" data-testid="notes-error">{{U-50}}</p>
+    <button type="button" id="retry">{{U-51}}</button>
+  </div>
+  <p id="empty" data-testid="notes-empty" hidden></p>
+  <div id="notes"></div>
+  <nav id="pagination" hidden>
+    <button type="button" id="previous" class="secondary">{{U-52}}</button>
+    <button type="button" id="next" class="secondary">{{U-53}}</button>
+    <span id="page-text"></span>
+  </nav>
+</main>
+<script type="module" src="/js/notes.js"></script>
+</body>
+</html>

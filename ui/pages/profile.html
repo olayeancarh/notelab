@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="notelab-version" content="{{version}}">
+<title>{{U-96}}</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main id="page">
+  <h1>{{U-80}}</h1>
+  <p id="loading">{{U-89}}</p>
+  <div id="profile" hidden>
+    <form id="name-form" novalidate>
+      <label for="name">{{U-81}}</label>
+      <input id="name" type="text" autocomplete="name">
+      <button type="submit">{{U-82}}</button>
+      <div id="name-messages"></div>
+    </form>
+    <section>
+      <button type="button" id="delete-account">{{U-84}}</button>
+      <div id="delete-confirm" class="confirm" role="group" aria-labelledby="delete-text" hidden>
+        <p id="delete-text">{{U-85}}</p>
+        <button type="button" id="delete-yes">{{U-86}}</button>
+        <button type="button" id="delete-no" class="secondary">{{U-87}}</button>
+      </div>
+    </section>
+  </div>
+  <p><a href="/notes.html">{{U-69}}</a></p>
+</main>
+<script type="module" src="/js/profile.js"></script>
+</body>
+</html>

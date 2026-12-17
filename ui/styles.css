@@ -1,0 +1,124 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+body {
+  margin: 0;
+  background: #f6f7f9;
+  color: #1d2330;
+}
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+h1 {
+  font-size: 1.6rem;
+  margin: 1rem 0;
+}
+h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+header p {
+  margin: 0;
+  flex: 1;
+  font-weight: 600;
+}
+form,
+section,
+article {
+  background: #fff;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+article p {
+  margin: 0.25rem 0;
+}
+label {
+  display: block;
+  margin: 0.5rem 0 0.15rem;
+  font-weight: 600;
+}
+label.inline {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 400;
+}
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='search'],
+select,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.4rem;
+  border: 1px solid #aab1be;
+  border-radius: 4px;
+  font: inherit;
+}
+button {
+  padding: 0.4rem 0.8rem;
+  margin: 0.5rem 0.4rem 0 0;
+  border: 1px solid #38507a;
+  background: #38507a;
+  color: #fff;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+button.secondary {
+  background: #fff;
+  color: #38507a;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+a {
+  color: #2a4a8a;
+  margin-right: 0.75rem;
+}
+[role='alert'] {
+  color: #8a1c1c;
+  background: #fdeaea;
+  border: 1px solid #e3b4b4;
+  padding: 0.5rem;
+  border-radius: 4px;
+}
+[role='status'] {
+  color: #1d5a2e;
+  background: #e8f5ec;
+  border: 1px solid #b3d9bf;
+  padding: 0.5rem;
+  border-radius: 4px;
+}
+.confirm {
+  background: #fff7e0;
+  border: 1px solid #e3cf8c;
+  padding: 0.5rem;
+  border-radius: 4px;
+  margin-top: 0.5rem;
+}
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+dt {
+  font-weight: 600;
+}
+dd {
+  margin: 0;
+}
