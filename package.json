@@ -32,7 +32,9 @@
     "prepack": "npm run build && node scripts/strip-scarf.mjs",
     "coverage": "npm run build && node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
     "check:package": "node scripts/package-check.mjs",
-    "check:examples": "node scripts/examples-check.mjs"
+    "check:examples": "node scripts/examples-check.mjs",
+    "coverage:report": "node scripts/coverage-report.mjs",
+    "smoke": "npm run build && node scripts/ui-smoke.mjs"
   },
   "dependencies": {
     "@nestjs/common": "12.7.2",

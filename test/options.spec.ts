@@ -1,5 +1,6 @@
 import { HELP_TEXT, parseOptions } from '../src/options.js';
 import { VERSION } from '../src/version.js';
+import { startFailureLine } from '../src/start-error.js';
 
 const run = (argv: string[], env: NodeJS.ProcessEnv = {}) => parseOptions(argv, env);
 
@@ -95,5 +96,21 @@ describe('S-03 S-04 S-05 S-06 invalid options', () => {
       kind: 'error',
       line: 'Invalid value for --port: "". Use a whole number from 1 to 65535.',
     });
+  });
+});
+
+describe('startup failures', () => {
+  it('S-01 a port that is in use is named in the line', () => {
+    const error = Object.assign(new Error('listen EADDRINUSE'), { code: 'EADDRINUSE' });
+    expect(startFailureLine(error, 5600)).toBe(
+      'Port 5600 is already in use. Stop the other program or start NoteLab with --port.',
+    );
+  });
+
+  it('S-02 any other start error gives the reason, and a value that is not an Error is printed as text', () => {
+    expect(startFailureLine(new Error('listen EACCES: permission denied'), 80)).toBe(
+      'NoteLab could not start: listen EACCES: permission denied',
+    );
+    expect(startFailureLine('boom', 80)).toBe('NoteLab could not start: boom');
   });
 });

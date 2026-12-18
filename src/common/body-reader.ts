@@ -6,7 +6,7 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { Request, Response } from 'express';
+import type { Request } from 'express';
 import type { Observable } from 'rxjs';
 import { ApiError } from './errors.js';
 import { LIMITS } from './limits.js';
@@ -36,7 +36,6 @@ export class BodyReader implements NestInterceptor {
     if (!kinds) return next.handle();
 
     const req = context.switchToHttp().getRequest<Request>();
-    const res = context.switchToHttp().getResponse<Response>();
     const length = Number(req.headers['content-length'] ?? 0);
     const hasBody = length > 0 || req.headers['transfer-encoding'] !== undefined;
 
@@ -53,9 +52,10 @@ export class BodyReader implements NestInterceptor {
       throw new ApiError(415, 'A-12');
     }
 
-    // Step 5: the size. A declared size over the limit is refused without reading anything.
+    // Step 5: the size. A declared size over the limit is refused without keeping any of it.
+    // The rest of the upload is read and thrown away: closing the socket while the client is still
+    // sending makes the client see a connection reset instead of the 413.
     if (length > LIMITS.bodyMaxBytes) {
-      res.setHeader('Connection', 'close');
       req.resume();
       throw new ApiError(413, 'A-14');
     }

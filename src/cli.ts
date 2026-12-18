@@ -1,8 +1,7 @@
 import { createApp } from './app.js';
-import { fill } from './common/messages-helpers.js';
-import { MESSAGES } from './common/messages.js';
 import { parseOptions, type Options } from './options.js';
 import { shutdown } from './shutdown.js';
+import { startFailureLine } from './start-error.js';
 import { VERSION } from './version.js';
 
 function fail(line: string): never {
@@ -44,9 +43,7 @@ async function main(): Promise<void> {
     process.on('SIGINT', stop);
     process.on('SIGTERM', stop);
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === 'EADDRINUSE') fail(fill(MESSAGES['S-01'], { port: options.port }));
-    fail(fill(MESSAGES['S-02'], { reason: error instanceof Error ? error.message : String(error) }));
+    fail(startFailureLine(error, options.port));
   }
 }
 
