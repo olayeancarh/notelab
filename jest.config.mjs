@@ -1,5 +1,7 @@
 export default {
   testEnvironment: 'node',
+  collectCoverageFrom: ['src/**/*.ts'],
+  coverageReporters: ['text', 'text-summary'],
   testTimeout: 20000,
   testMatch: ['<rootDir>/test/**/*.spec.ts'],
   extensionsToTreatAsEsm: ['.ts'],

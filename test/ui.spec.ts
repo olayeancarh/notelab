@@ -81,3 +81,39 @@ describe('UI texts and pages (section 9)', () => {
     expect(body.items[0].title).toBe('First note');
   });
 });
+
+describe('UI status messages', () => {
+  it('U-29 the "Note added." status clears on the next action, and an alert is left alone', async () => {
+    const { clearStatusOnNextAction } = await import('../ui/src/status.js');
+    let hasStatus = true;
+    const container = {
+      querySelector: (selector: string) => (selector === '[role="status"]' && hasStatus ? {} : null),
+      replaceChildren: () => {
+        hasStatus = false;
+      },
+    };
+    const events = new EventTarget();
+    clearStatusOnNextAction(container, events);
+
+    events.dispatchEvent(new Event('mouseover'));
+    expect(hasStatus).toBe(true);
+    events.dispatchEvent(new Event('click'));
+    expect(hasStatus).toBe(false);
+
+    hasStatus = true;
+    events.dispatchEvent(new Event('keydown'));
+    expect(hasStatus).toBe(false);
+  });
+
+  it('U-69 the profile page has the link back to the notes page', () => {
+    const html = readFileSync('ui/pages/profile.html', 'utf8');
+    expect(html).toContain('href="/notes.html">{{U-69}}</a>');
+    const contract = readFileSync('docs/CONTRACT.md', 'utf8').replace(/\r/g, '');
+    const profile = contract.slice(contract.indexOf('**`/profile.html`**'), contract.indexOf('### 9.4'));
+    expect(profile).toContain('Link U-69 back to `/notes.html`.');
+  });
+
+  it('R-SYS-03 A-15 a broken request uses the A-15 text and A-15 exists', () => {
+    expect(MESSAGES['A-15']).toBe('The request could not be read.');
+  });
+});

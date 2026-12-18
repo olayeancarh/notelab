@@ -1,4 +1,5 @@
 import { api, byId, clearMessage, el, logOut, requireSession, showMessage, t } from './shared.js';
+import { clearStatusOnNextAction } from './status.js';
 
 interface Note {
   id: string;
@@ -14,7 +15,6 @@ interface NoteList {
   limit: number;
   total: number;
 }
-
 const CATEGORIES = ['Home', 'Work', 'Personal'];
 let page = 1;
 
@@ -196,6 +196,9 @@ function renderEditForm(note: Note): HTMLElement {
 }
 
 // ---- the page's own controls ----
+
+// "Note added." goes away on the next action. Capture phase: it runs before the action's own handler.
+clearStatusOnNextAction(byId('new-note-messages'), document);
 
 byId('logout').addEventListener('click', () => void logOut());
 

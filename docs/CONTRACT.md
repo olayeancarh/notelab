@@ -485,6 +485,7 @@ Fields are checked in the order `title`, `description`, `category`, `completed`.
 - Heading U-80. While the profile loads, the text U-89 is shown.
 - Field `Name` (U-81) with button U-82; success status U-83.
 - Button U-84, with an in-page confirm: text U-85, buttons U-86 and U-87. Success goes to `/login.html`.
+- Link U-69 back to `/notes.html`.
 
 ### 9.4 Test ids
 
