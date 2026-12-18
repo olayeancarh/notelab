@@ -27,9 +27,14 @@ async function startServer(authMode) {
   const child = spawn(
     process.execPath,
     ['bin/notelab.js', '--port', String(port), '--auth-mode', authMode, '--quiet'],
-    { stdio: 'ignore' },
+    { stdio: ['ignore', 'ignore', 'pipe'] },
   );
-  for (let i = 0; i < 100; i++) {
+  let stderr = '';
+  let exited = false;
+  child.stderr.on('data', (chunk) => (stderr += chunk));
+  child.once('exit', () => (exited = true));
+  const deadline = Date.now() + 30_000;
+  while (!exited && Date.now() < deadline) {
     try {
       await fetch(`http://127.0.0.1:${port}/api/health`);
       return { port, child };
@@ -37,7 +42,10 @@ async function startServer(authMode) {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
-  throw new Error(`the ${authMode} server did not start`);
+  child.kill();
+  throw new Error(
+    `the ${authMode} server did not start${exited ? ' (it exited)' : ' within 30 seconds'}: ${stderr.trim() || 'no output on stderr'}`,
+  );
 }
 
 // ---- reading the document ----

@@ -64,6 +64,8 @@ Local storage belongs to one origin. `http://127.0.0.1:5600` and `http://localho
 - **Everything is lost when you stop the server.** There is no database.
 - **There are no random delays or random failures.** The same request on the same data always gives the same answer.
 
+NoteLab is for local practice and is not hardened for public hosting.
+
 ## The contract
 
 `docs/CONTRACT.md` describes every route, status code, header, message and screen text. Rule IDs such as `R-AUTH-02` and message IDs such as `A-40` come from there, and the tests are named with them.

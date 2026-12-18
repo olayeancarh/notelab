@@ -6,7 +6,7 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import type { Observable } from 'rxjs';
 import { ApiError } from './errors.js';
 import { LIMITS } from './limits.js';
@@ -35,7 +35,9 @@ export class BodyReader implements NestInterceptor {
     const kinds = this.reflector.get<BodyKind[] | undefined>(BODY_KINDS, context.getHandler());
     if (!kinds) return next.handle();
 
-    const req = context.switchToHttp().getRequest<Request>();
+    const http = context.switchToHttp();
+    const req = http.getRequest<Request>();
+    const res = http.getResponse<Response>();
     const length = Number(req.headers['content-length'] ?? 0);
     const hasBody = length > 0 || req.headers['transfer-encoding'] !== undefined;
 
@@ -53,13 +55,13 @@ export class BodyReader implements NestInterceptor {
     }
 
     // Step 5: the size. A declared size over the limit is refused without keeping any of it.
-    // The rest of the upload is read and thrown away: closing the socket while the client is still
-    // sending makes the client see a connection reset instead of the 413.
+    // The rest of the upload is read and thrown away before the answer is sent: answering while the
+    // client is still sending makes it see a connection reset (ECONNRESET) instead of the 413.
     if (length > LIMITS.bodyMaxBytes) {
-      req.resume();
+      await discardRest(req, res);
       throw new ApiError(413, 'A-14');
     }
-    const text = await readText(req);
+    const text = await readText(req, res);
 
     // Step 6: the content.
     req.body = kind === 'form' ? Object.fromEntries(new URLSearchParams(text)) : parseJsonObject(text);
@@ -67,21 +69,75 @@ export class BodyReader implements NestInterceptor {
   }
 }
 
+/** How much of an oversized upload is read and thrown away, and for how long, before giving up. */
+const DISCARD_MAX_BYTES = 5 * 1024 * 1024;
+const DISCARD_TIMEOUT_MS = 2000;
+
+/**
+ * Reads and throws away the rest of the request, up to a cap and a time limit. Past either one the
+ * connection is closed after the answer instead (Connection: close).
+ */
+function discardRest(req: Request, res: Response, alreadyRead = 0): Promise<void> {
+  return new Promise((resolve) => {
+    let size = alreadyRead;
+    const finish = (complete: boolean) => {
+      clearTimeout(timer);
+      req.off('data', onData);
+      req.off('end', onEnd);
+      req.off('error', onGone);
+      req.off('close', onGone);
+      if (!complete) {
+        res.setHeader('Connection', 'close');
+        req.resume();
+      }
+      resolve();
+    };
+    const onData = (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > DISCARD_MAX_BYTES) finish(false);
+    };
+    const onEnd = () => finish(true);
+    const onGone = () => finish(true);
+    const timer = setTimeout(() => finish(false), DISCARD_TIMEOUT_MS);
+    if (req.readableEnded) return finish(true);
+    req.on('data', onData);
+    req.on('end', onEnd);
+    req.on('error', onGone);
+    req.on('close', onGone);
+    req.resume();
+  });
+}
+
 /** Reads the body. Without a Content-Length (chunked) the size is counted while reading. */
-function readText(req: Request): Promise<string> {
+function readText(req: Request, res: Response): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
-    let tooLarge = false;
-    req.on('data', (chunk: Buffer) => {
+    const onData = (chunk: Buffer) => {
       size += chunk.length;
-      if (size > LIMITS.bodyMaxBytes) tooLarge = true;
-      else chunks.push(chunk);
-    });
-    req.on('end', () =>
-      tooLarge ? reject(new ApiError(413, 'A-14')) : resolve(Buffer.concat(chunks).toString('utf8')),
-    );
-    req.on('error', reject);
+      chunks.push(chunk);
+      if (size > LIMITS.bodyMaxBytes) {
+        cleanup();
+        chunks.length = 0;
+        void discardRest(req, res, size).then(() => reject(new ApiError(413, 'A-14')));
+      }
+    };
+    const onEnd = () => {
+      cleanup();
+      resolve(Buffer.concat(chunks).toString('utf8'));
+    };
+    const onError = (error: Error) => {
+      cleanup();
+      reject(error);
+    };
+    const cleanup = () => {
+      req.off('data', onData);
+      req.off('end', onEnd);
+      req.off('error', onError);
+    };
+    req.on('data', onData);
+    req.on('end', onEnd);
+    req.on('error', onError);
   });
 }
 

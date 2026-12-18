@@ -73,7 +73,11 @@ rmSync(work, { recursive: true, force: true });
 
 const ID_PATTERN = /(?<![\w-])(R-[A-Z]+-\d+|A-\d+|S-\d+|INVALID_JSON|§\d+(?:\.\d+)*)/g;
 const tests = jest.testResults.flatMap((file) =>
-  file.assertionResults.map((t) => ({ name: t.title, status: t.status })),
+  file.assertionResults.map((t) => ({
+    name: t.title,
+    status: t.status,
+    failure: (t.failureMessages ?? []).join('\n'),
+  })),
 );
 
 function testsFor(rowId) {
@@ -142,5 +146,5 @@ console.log(
     : `NOT COVERED or failing: ${notCovered.join(', ')}`,
 );
 for (const test of tests.filter((t) => t.status === 'failed'))
-  console.log(`FAILED: ${test.name}\n${test.messages.join('\n').slice(0, 600)}`);
+  console.log(`FAILED: ${test.name}\n${test.failure.slice(0, 600)}`);
 process.exitCode = notCovered.length === 0 && failedTests === 0 && jest.numFailedTests === 0 ? 0 : 1;
