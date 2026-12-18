@@ -4,7 +4,7 @@ One row for each rule ID of `docs/CONTRACT.md`: the routes, the messages of Appe
 
 Rows: 76. Covered: 68. Planned for 1.1: 7. Manual: 1. NOT COVERED: 0. Failing: 0.
 
-Tests run: 206. Passed: 204. Failed: 0. Skipped: 2.
+Tests run: 208. Passed: 206. Failed: 0. Skipped: 2.
 
 | ID | What | Status | Last run | Tests |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ Tests run: 206. Passed: 204. Failed: 0. Skipped: 2.
 | A-11 | Request body must be a JSON object. | covered | 3 passed | A-11 valid JSON that is not an object gives 400<br>INVALID_JSON A-11 A-12 register answers body errors in the order of D.1<br>A-12 INVALID_JSON A-11 create answers body errors in the order of D.1 |
 | A-12 | Content-Type must be application/json. | covered | 4 passed | A-12 any other content type gives 415<br>INVALID_JSON A-11 A-12 register answers body errors in the order of D.1<br>A-12 INVALID_JSON login answers body errors in the order of D.1<br>A-12 INVALID_JSON A-11 create answers body errors in the order of D.1 |
 | A-13 | Content-Type must be multipart/form-data. | planned for 1.1 | no tests | - |
-| A-14 | Request body is too large. | covered | 2 passed | A-14 a body over 200 KB gives 413 (by Content-Length)<br>A-14 a chunked body over 200 KB gives 413 (no Content-Length) |
+| A-14 | Request body is too large. | covered | 4 passed | A-14 a body over 200 KB gives 413 (by Content-Length)<br>A-14 a chunked body over 200 KB gives 413 (no Content-Length)<br>A-14 a body over 5 MB is not read to the end: 413 with connection: close<br>A-14 a client that stops sending after 100 KB of 300 KB still gets 413 with connection: close |
 | A-15 | The request could not be read. | covered | 3 passed | R-SYS-03 A-15 a broken request uses the A-15 text and A-15 exists<br>D.6 A-15 a broken request line gives 400 in the 5.4 shape<br>D.6 A-15 a header section that is too large gives 400, never 431 |
 | A-20 | Route not found. | covered | 1 passed | R-SYS-02 A-20 an unknown path gives 404 for every method |
 | A-21 | Method not allowed. | covered | 1 passed | R-SYS-03 A-21 gives 405 with Allow in the order of 5.3 |
@@ -69,7 +69,7 @@ Tests run: 206. Passed: 204. Failed: 0. Skipped: 2.
 | A-81 | File type must be text/plain, image/png or image/jpeg. | planned for 1.1 | no tests | - |
 | A-82 | File must be 100 KB or smaller. | planned for 1.1 | no tests | - |
 | A-83 | A note can have at most 3 attachments. | planned for 1.1 | no tests | - |
-| INVALID_JSON | Request body is not valid JSON. | covered | 7 passed | §5.6 INVALID_JSON malformed JSON returns exactly code and message, with the 5.3 headers<br>D.1 a wrong content type with a bad body gives 415, not INVALID_JSON<br>D.1 a wrong content type with a bad body gives 415, and invalid JSON gives INVALID_JSON<br>INVALID_JSON A-11 A-12 register answers body errors in the order of D.1<br>A-12 INVALID_JSON login answers body errors in the order of D.1<br>A-12 INVALID_JSON A-11 create answers body errors in the order of D.1<br>D.1 a wrong content type with a bad body gives 415, and invalid JSON gives INVALID_JSON, even for a missing note |
+| INVALID_JSON | Request body is not valid JSON. | covered | 7 passed | D.1 a wrong content type with a bad body gives 415, and invalid JSON gives INVALID_JSON<br>§5.6 INVALID_JSON malformed JSON returns exactly code and message, with the 5.3 headers<br>D.1 a wrong content type with a bad body gives 415, not INVALID_JSON<br>INVALID_JSON A-11 A-12 register answers body errors in the order of D.1<br>A-12 INVALID_JSON login answers body errors in the order of D.1<br>A-12 INVALID_JSON A-11 create answers body errors in the order of D.1<br>D.1 a wrong content type with a bad body gives 415, and invalid JSON gives INVALID_JSON, even for a missing note |
 | S-01 | Port <port> is already in use. Stop the other program or start NoteLab with --port. | covered | 2 passed | S-01 a port that is in use is named in the line<br>S-01 a port that is in use exits with code 1 and prints S-01 |
 | S-02 | NoteLab could not start: <reason> | covered | 1 passed | S-02 any other start error gives the reason, and a value that is not an Error is printed as text |
 | S-03 | Invalid value for --port: "<value>". Use a whole number from 1 to 65535. | covered | 3 passed | S-03 a bad port gives the S-03 line, from the command line and from the environment<br>S-03 a missing value is an invalid value<br>S-03 S-04 S-05 S-06 an invalid value or option exits with code 1 and one line |

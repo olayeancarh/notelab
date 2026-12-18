@@ -158,7 +158,13 @@ function compareShape(documented, actual, path = 'body') {
 // ---- main ----
 
 const examples = readExamples();
-const servers = { token: await startServer('token'), cookie: await startServer('cookie') };
+const servers = { token: await startServer('token') };
+try {
+  servers.cookie = await startServer('cookie');
+} catch (error) {
+  servers.token.child.kill();
+  throw error;
+}
 const ports = { 5600: servers.token.port, 5601: servers.cookie.port };
 const variables = {};
 const jars = {};

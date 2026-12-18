@@ -1,6 +1,6 @@
 import { MESSAGES } from '../src/common/messages.js';
 import { connect } from 'node:net';
-import { request as httpRequest } from 'node:http';
+import { Agent, request as httpRequest, type ClientRequest } from 'node:http';
 import request from 'supertest';
 import { startApp, type Running } from './support/start-app.js';
 
@@ -268,6 +268,53 @@ describe('§5.1 and §5.6 request bodies', () => {
       req.end('"}');
     });
     expect(status).toBe(413);
+  });
+
+  /** Sends a raw request and resolves with the answer as soon as it arrives. */
+  function rawPost(
+    declared: number,
+    send: (req: ClientRequest) => void,
+  ): Promise<{ status: number; connection: string | undefined; ms: number }> {
+    return new Promise((resolve, reject) => {
+      const started = Date.now();
+      let answered = false;
+      const req = httpRequest(
+        `${app.base}/api/test/echo`,
+        {
+          method: 'POST',
+          agent: new Agent({ keepAlive: true }),
+          headers: { 'Content-Type': 'application/json', 'Content-Length': declared },
+        },
+        (res) => {
+          answered = true;
+          res.resume();
+          resolve({
+            status: res.statusCode ?? 0,
+            connection: res.headers.connection,
+            ms: Date.now() - started,
+          });
+          req.destroy();
+        },
+      );
+      req.on('error', (error) => {
+        if (!answered) reject(error);
+      });
+      send(req);
+    });
+  }
+
+  it('A-14 a body over 5 MB is not read to the end: 413 with connection: close', async () => {
+    const size = 6 * 1024 * 1024;
+    const result = await rawPost(size, (req) => req.end(Buffer.alloc(size, 97)));
+    expect(result.status).toBe(413);
+    expect(result.connection).toBe('close');
+  });
+
+  it('A-14 a client that stops sending after 100 KB of 300 KB still gets 413 with connection: close', async () => {
+    const result = await rawPost(300 * 1024, (req) => req.write(Buffer.alloc(100 * 1024, 97)));
+    expect(result.status).toBe(413);
+    expect(result.connection).toBe('close');
+    expect(result.ms).toBeLessThan(3000);
   });
 
   it('§5.1 a body just under the limit is accepted', async () => {
