@@ -213,6 +213,12 @@ describe('R-AUTH-02 login', () => {
       expect(res.body).toMatchObject({ error: 'Unauthorized', message: 'Incorrect email or password.' });
       expect(res.headers['www-authenticate']).toBe('Bearer');
     }
+    expect(unknown.status).toBe(wrong.status);
+    const { requestId: unknownId, ...unknownBody } = unknown.body;
+    const { requestId: wrongId, ...wrongBody } = wrong.body;
+    expect(unknownId).toBeTruthy();
+    expect(wrongId).toBeTruthy();
+    expect(unknownBody).toEqual(wrongBody);
   });
 
   it('A-40 any other wrong value fails the login with 401, not 400 (7.4)', async () => {

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ApiError } from '../common/errors.js';
 import { Store, type UserRecord } from '../store/store.js';
-import { hashPassword, verifyPassword } from './password.js';
+import { hashPassword, spendHashingTime, verifyPassword } from './password.js';
 import { normalizeEmail } from './validate.js';
 
 // 7.2: an expired token still answers "expired" for 24 hours, then it counts as unknown.
@@ -44,7 +44,11 @@ export class AuthService {
   /** The same 401 for an unknown email and a wrong password. */
   async login(email: string, password: string, ttlSeconds: number) {
     const user = this.store.findUserByEmail(normalizeEmail(email));
-    if (!user || !(await verifyPassword(password, user.passwordHash))) throw new ApiError(401, 'A-40');
+    if (!user) {
+      await spendHashingTime();
+      throw new ApiError(401, 'A-40');
+    }
+    if (!(await verifyPassword(password, user.passwordHash))) throw new ApiError(401, 'A-40');
     return { user, ...this.store.addToken(user.id, ttlSeconds) };
   }
 

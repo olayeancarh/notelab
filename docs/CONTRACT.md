@@ -555,7 +555,7 @@ On SIGINT or SIGTERM, NoteLab stops within 2 seconds with exit code 0. This matt
 | File | Contents |
 |---|---|
 | `README.md` | What NoteLab is and is not. Requirements (Node 22.12 or later). How to start it, every option, the seed user. The two auth modes and the origin warning (7.3). The 404 choice (8.3). The malformed JSON shape (5.6). Data lost on stop. Troubleshooting: port in use, `localhost` versus `127.0.0.1`, Node version, how to stop it. The lesson-to-version table |
-| `docs/api-examples.md` | One plain HTTP example per route: request and response, including one error each. Every example is checked by a test (section 13) |
+| `docs/api-examples.md` | One `curl` example per route group (system, auth in token mode, auth in cookie mode, users, notes): request and response, including an error answer. Every example is checked by a script (section 13) |
 | Swagger (`/api/docs`) | Every route with headers, body, query, every success and error status, examples and the auth scheme. A beginner can make any request from this page without reading the code |
 | `CHANGELOG.md` | Every version, and every contract change with old and new values |
 | `.env.example` | The four environment variables with their defaults |
@@ -577,7 +577,7 @@ On SIGINT or SIGTERM, NoteLab stops within 2 seconds with exit code 0. This matt
   - R-SYS-04 with a throwing route that exists only in the test setup
 - **No Playwright Test specs in this repository.** Playwright tests belong in the learner's own repository.
 - **Contract snapshot:** a test that snapshots `messages.ts` and `texts.ts`. A change to any message or UI text then shows clearly in review.
-- **Examples check:** a test that runs every example in `docs/api-examples.md` against a running server.
+- **Examples check:** a script (`npm run check:examples`) that runs every example in `docs/api-examples.md` against a running server.
 - **UI smoke check:** a plain Node script, not Playwright Test, that starts the server and checks that each page returns 200 and contains its heading text. The full UI behaviour is checked by hand.
 - **Package check:**
   1. pack the package

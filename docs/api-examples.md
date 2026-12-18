@@ -1,6 +1,6 @@
 # API examples
 
-One example for each group of routes, written as `curl` commands. Every example here is run against a real server by `npm run check:examples`, which compares the status code and the shape of the body (the same keys and the same kinds of value). Ids, times and tokens differ on every run.
+One example for each group of routes (system, auth in token mode, auth in cookie mode, users, notes), each with an error answer, written as `curl` commands. Every example here is run against a real server by `npm run check:examples`, which compares the status code and the shape of the body (the same keys and the same kinds of value). Ids, times and tokens differ on every run.
 
 ## Before you start
 

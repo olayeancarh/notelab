@@ -2,6 +2,8 @@
 
 NoteLab is a small notes application with a REST API and a plain web interface. It is built to be the application under test when you learn API testing with Playwright and TypeScript. It runs on your own computer, keeps everything in memory and needs no internet connection.
 
+NoteLab is a practice app for local use. It must not hold real data: do not put real passwords, personal notes or anything private in it, and do not expose it to a network.
+
 ## Status
 
 Version 1.0 is still being finished and is not on npm yet. For now, run it from source as shown below. When the package is published, `npx notelab` will start it with no setup.
