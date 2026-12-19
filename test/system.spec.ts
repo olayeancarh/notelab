@@ -304,10 +304,14 @@ describe('§5.1 and §5.6 request bodies', () => {
   }
 
   it('A-14 a body over 5 MB is not read to the end: 413 with connection: close', async () => {
-    const size = 6 * 1024 * 1024;
-    const result = await rawPost(size, (req) => req.end(Buffer.alloc(size, 97)));
+    // Declares 6 MB but stops after the cap plus 64 KB, so nothing is still being sent when the
+    // server answers. That keeps Windows from resetting the connection before the 413 is read.
+    const result = await rawPost(6 * 1024 * 1024, (req) =>
+      req.write(Buffer.alloc(5 * 1024 * 1024 + 64 * 1024, 97)),
+    );
     expect(result.status).toBe(413);
     expect(result.connection).toBe('close');
+    expect(result.ms).toBeLessThan(1000); // the cap answered it, not the 2 s timeout
   });
 
   it('A-14 a client that stops sending after 100 KB of 300 KB still gets 413 with connection: close', async () => {
